@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="de" xmlns:m="https://meak.dev/xsd">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>${firmenname} · Vertriebs-CRM</title>
+    <link rel="stylesheet" href="/css/app.css"/>
+</head>
+<body>
+<header class="topbar">
+    <div class="topbar-inner">
+        <a class="brand" href="/index.html">Vertriebs-CRM</a>
+        <nav class="nav">
+            <a href="/index.html">Wiedervorlagen</a>
+            <a class="active" href="/firmen.html">Firmen</a>
+        </nav>
+        <div class="user">
+            <span class="user-name">${benutzer}</span>
+            <button type="button" class="btn btn-ghost" m:logout="">Abmelden</button>
+        </div>
+    </div>
+</header>
+
+<main class="container">
+    <div class="breadcrumb"><a href="/firmen.html">Firmen</a> / <span>${firmenname}</span></div>
+
+    <div class="alert alert-danger ${nichtGefunden ? '' : 'hidden'}" id="nicht-gefunden">
+        Diese Firma gibt es in Ihrem Bereich nicht.
+        <a href="/firmen.html">Zurück zur Firmenliste</a>
+    </div>
+
+    <!-- Firmendaten -->
+    <section class="card ${nichtGefunden ? 'hidden' : ''}">
+        <h2 class="section-title">${neu ? 'Neue Firma anlegen' : 'Firmendaten'}</h2>
+        <form m:binding="firma" class="form-grid">
+            <m:global-messages/>
+            <div class="field span-2">
+                <label for="name">Firmenname <span class="req">*</span></label>
+                <input id="name" type="text" m:binding="name" maxlength="200"/>
+                <m:message message-for="name"/>
+            </div>
+            <div class="field">
+                <label for="ort">Ort</label>
+                <input id="ort" type="text" m:binding="ort" maxlength="120"/>
+                <m:message message-for="ort"/>
+            </div>
+            <div class="field">
+                <label for="branche">Branche</label>
+                <input id="branche" type="text" m:binding="branche" maxlength="120"/>
+                <m:message message-for="branche"/>
+            </div>
+            <div class="field">
+                <label for="telefon">Telefon</label>
+                <input id="telefon" type="text" m:binding="telefon" maxlength="60"/>
+                <m:message message-for="telefon"/>
+            </div>
+            <div class="field">
+                <label for="webseite">Webseite</label>
+                <input id="webseite" type="text" m:binding="webseite" maxlength="200"/>
+                <m:message message-for="webseite"/>
+            </div>
+            <div class="form-actions span-2">
+                <button type="button" class="btn btn-primary" id="firma-speichern" m:action="firmaSpeichern">
+                    Speichern
+                </button>
+            </div>
+        </form>
+    </section>
+
+    <div class="${gefunden ? '' : 'hidden'}">
+        <div class="columns">
+            <!-- Ansprechpartner -->
+            <section class="card">
+                <h2 class="section-title">Ansprechpartner</h2>
+                <p class="empty ${isEmpty(kontakte) ? '' : 'hidden'}">Noch keine Ansprechpartner erfasst.</p>
+                <ul class="list compact">
+                    <li m:repeat="k:kontakte" class="row" id="kontakt-${k.id}">
+                        <div class="content">
+                            <div class="title">${k.name}</div>
+                            <div class="muted small">${k.funktion}</div>
+                            <div class="small">${k.email} ${k.telefon}</div>
+                        </div>
+                        <a class="btn btn-ghost" id="kontakt-bearbeiten-${k.id}" href="/firma.html?id=${firmaId}&amp;kontakt=${k.id}">Bearbeiten</a>
+                    </li>
+                </ul>
+
+                <form m:binding="kontakt" class="form-grid">
+                    <h3 class="subsection-title">${kontaktBearbeiten ? 'Ansprechpartner bearbeiten' : 'Neuen Ansprechpartner anlegen'}</h3>
+                    <m:global-messages/>
+                    <div class="field">
+                        <label for="vorname">Vorname <span class="req">*</span></label>
+                        <input id="vorname" type="text" m:binding="vorname" maxlength="120"/>
+                        <m:message message-for="vorname"/>
+                    </div>
+                    <div class="field">
+                        <label for="nachname">Nachname <span class="req">*</span></label>
+                        <input id="nachname" type="text" m:binding="nachname" maxlength="120"/>
+                        <m:message message-for="nachname"/>
+                    </div>
+                    <div class="field">
+                        <label for="email">E-Mail</label>
+                        <input id="email" type="email" m:binding="email" maxlength="254"/>
+                        <m:message message-for="email"/>
+                    </div>
+                    <div class="field">
+                        <label for="kontakt-telefon">Telefon</label>
+                        <input id="kontakt-telefon" type="text" m:binding="telefon" maxlength="60"/>
+                        <m:message message-for="telefon"/>
+                    </div>
+                    <div class="field span-2">
+                        <label for="funktion">Funktion</label>
+                        <input id="funktion" type="text" m:binding="funktion" maxlength="120"/>
+                        <m:message message-for="funktion"/>
+                    </div>
+                    <div class="form-actions span-2">
+                        <button type="button" class="btn btn-primary" id="kontakt-speichern" m:action="${kontaktBearbeiten ? 'kontaktAendern' : 'kontaktSpeichern'}">
+                            Speichern
+                        </button>
+                        <a class="btn btn-ghost ${kontaktBearbeiten ? '' : 'hidden'}" href="/firma.html?id=${firmaId}">Abbrechen</a>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Wiedervorlagen -->
+            <section class="card">
+                <h2 class="section-title">Wiedervorlagen</h2>
+                <p class="empty ${isEmpty(wiedervorlagen) ? '' : 'hidden'}">Keine offenen Wiedervorlagen.</p>
+                <ul class="list compact">
+                    <li m:repeat="w:wiedervorlagen" class="row ${w.ueberfaellig ? 'row-overdue' : ''}" id="zeile-${w.id}">
+                        <div class="content">
+                            <div class="title">${w.titel}</div>
+                            <div class="small"><span class="badge ${w.ueberfaellig ? 'badge-danger' : 'badge-warning'}">${w.status}</span> <strong>${w.faellig}</strong></div>
+                        </div>
+                        <button type="button" class="btn btn-ghost" id="erledigt-${w.id}" m:action="erledigt">
+                            <m:parameter name="id" value="${w.id}"/>Erledigt
+                        </button>
+                    </li>
+                </ul>
+
+                <form m:binding="wiedervorlage" class="form-grid">
+                    <h3 class="subsection-title">Neue Wiedervorlage</h3>
+                    <m:global-messages/>
+                    <div class="field span-2">
+                        <label for="wv-titel">Titel <span class="req">*</span></label>
+                        <input id="wv-titel" type="text" m:binding="titel" maxlength="200"/>
+                        <m:message message-for="titel"/>
+                    </div>
+                    <div class="field">
+                        <label for="wv-faellig">Fällig am <span class="req">*</span></label>
+                        <input id="wv-faellig" type="date" m:binding="faellig"/>
+                        <m:message message-for="faellig"/>
+                    </div>
+                    <div class="form-actions span-2">
+                        <button type="button" class="btn btn-primary" id="wv-speichern" m:action="wiedervorlageSpeichern">
+                            Wiedervorlage anlegen
+                        </button>
+                    </div>
+                </form>
+            </section>
+        </div>
+
+        <!-- Gesprächsnotizen -->
+        <section class="card">
+            <h2 class="section-title">Gesprächsnotizen</h2>
+            <p class="empty ${isEmpty(notizen) ? '' : 'hidden'}">Noch keine Notizen erfasst.</p>
+            <ul class="list compact">
+                <li m:repeat="n:notizen" class="note">
+                    <div class="note-time">${n.zeitpunkt}</div>
+                    <div class="note-text">${n.inhalt}</div>
+                </li>
+            </ul>
+
+            <form m:binding="notiz" class="form-grid">
+                <h3 class="subsection-title">Neue Notiz</h3>
+                <m:global-messages/>
+                <div class="field span-2">
+                    <label for="notiz-inhalt">Notiz <span class="req">*</span></label>
+                    <textarea id="notiz-inhalt" rows="4" m:binding="inhalt" maxlength="4000"></textarea>
+                    <m:message message-for="inhalt"/>
+                </div>
+                <div class="form-actions span-2">
+                    <button type="button" class="btn btn-primary" id="notiz-speichern" m:action="notizSpeichern">
+                        Notiz speichern
+                    </button>
+                </div>
+            </form>
+        </section>
+    </div>
+</main>
+</body>
+</html>

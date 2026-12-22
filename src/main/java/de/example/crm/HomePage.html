@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="de" xmlns:m="https://meak.dev/xsd">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Wiedervorlagen · Vertriebs-CRM</title>
+    <link rel="stylesheet" href="/css/app.css"/>
+</head>
+<body>
+<header class="topbar">
+    <div class="topbar-inner">
+        <a class="brand" href="/index.html">Vertriebs-CRM</a>
+        <nav class="nav">
+            <a class="active" href="/index.html">Wiedervorlagen</a>
+            <a href="/firmen.html">Firmen</a>
+        </nav>
+        <div class="user">
+            <span class="user-name">${benutzer}</span>
+            <button type="button" class="btn btn-ghost" m:logout="">Abmelden</button>
+        </div>
+    </div>
+</header>
+
+<main class="container">
+    <div class="page-head">
+        <div>
+            <h1>Wiedervorlagen</h1>
+            <p class="muted">Heute fällig und überfällig, die ältesten zuerst · Stand ${stand}</p>
+        </div>
+        <span class="counter" id="anzahl">${size(wiedervorlagen)}</span>
+    </div>
+
+    <section class="card">
+        <p class="empty ${isEmpty(wiedervorlagen) ? '' : 'hidden'}" id="leer">
+            Keine Wiedervorlagen fällig. Alles erledigt.
+        </p>
+
+        <ul class="list">
+            <li m:repeat="w:wiedervorlagen" class="row ${w.ueberfaellig ? 'row-overdue' : ''}" id="zeile-${w.id}">
+                <div class="due">
+                    <span class="badge ${w.ueberfaellig ? 'badge-danger' : 'badge-warning'}">${w.status}</span>
+                    <strong class="date">${w.faellig}</strong>
+                </div>
+                <div class="content">
+                    <div class="title">${w.titel}</div>
+                    <a class="firm-link" href="/firma.html?id=${w.firmaId}">${w.firma}</a>
+                </div>
+                <button type="button" class="btn btn-primary" id="erledigt-${w.id}" m:action="erledigt">
+                    <m:parameter name="id" value="${w.id}"/>Als erledigt markieren
+                </button>
+            </li>
+        </ul>
+    </section>
+</main>
+</body>
+</html>

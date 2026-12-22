@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="de" xmlns:m="https://meak.dev/xsd">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Firmen · Vertriebs-CRM</title>
+    <link rel="stylesheet" href="/css/app.css"/>
+</head>
+<body>
+<header class="topbar">
+    <div class="topbar-inner">
+        <a class="brand" href="/index.html">Vertriebs-CRM</a>
+        <nav class="nav">
+            <a href="/index.html">Wiedervorlagen</a>
+            <a class="active" href="/firmen.html">Firmen</a>
+        </nav>
+        <div class="user">
+            <span class="user-name">${benutzer}</span>
+            <button type="button" class="btn btn-ghost" m:logout="">Abmelden</button>
+        </div>
+    </div>
+</header>
+
+<main class="container">
+    <div class="page-head">
+        <div>
+            <h1>Firmen</h1>
+            <p class="muted">Ihre Firmen und Ansprechpartner</p>
+        </div>
+        <a class="btn btn-primary" id="neu" href="/firma.html">Neue Firma</a>
+    </div>
+
+    <section class="card">
+        <form class="search" action="/firmen.html" method="get" role="search">
+            <label for="q" class="sr-only">Suche nach Firma oder Ansprechpartner</label>
+            <input id="q" name="q" type="search" value="${suchbegriff}"
+                   placeholder="Firmenname oder Name eines Ansprechpartners"/>
+            <button type="submit" class="btn btn-primary">Suchen</button>
+        </form>
+
+        <p class="empty ${isEmpty(firmen) ? '' : 'hidden'}" id="keine-treffer">
+            Keine Firma gefunden. Prüfen Sie die Schreibweise oder legen Sie eine neue Firma an.
+        </p>
+
+        <table class="table ${isEmpty(firmen) ? 'hidden' : ''}" id="firmenliste">
+            <thead>
+            <tr>
+                <th>Firma</th>
+                <th>Ort</th>
+                <th>Branche</th>
+                <th>Ansprechpartner</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr m:repeat="f:firmen" id="firma-${f.id}">
+                <td><a class="firm-link" href="/firma.html?id=${f.id}">${f.name}</a></td>
+                <td>${f.ort}</td>
+                <td>${f.branche}</td>
+                <td class="muted">${f.ansprechpartner}</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</main>
+</body>
+</html>
