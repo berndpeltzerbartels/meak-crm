@@ -1,59 +1,55 @@
-# Vertriebs-CRM
+# Sales CRM with MEAK
 
-Kleine Webanwendung für ein Vertriebsteam: Firmen, Ansprechpartner, Gesprächsnotizen und Wiedervorlagen.
-Gebaut mit [MEAK 0.5.0](https://meak.dev/) (Java 17, MEAK Boot, H2). Alle Daten und Namen sind fiktiv.
+Track companies, contacts, conversation notes and follow-ups for a small sales team. Each salesperson sees only their own records. The example uses [MEAK Boot 0.5.0](https://meak.dev/), Java 17 and H2. The interface is in German and all sample data is fictional.
 
-![Fällige Wiedervorlagen im Demo-Konto von Anna](docs/uebersicht.png)
+![Anna’s dashboard showing follow-ups due today and overdue](docs/uebersicht.png)
 
-## Funktionen
+## Run locally
 
-- Anmeldung mit Benutzername und Passwort. Jede Person sieht nur die eigenen Firmen, Ansprechpartner, Notizen und Wiedervorlagen.
-- Suche nach Firmenname oder Name eines Ansprechpartners.
-- Firmen anlegen und bearbeiten, Ansprechpartner anlegen und bearbeiten.
-- Gesprächsnotizen je Firma.
-- Wiedervorlagen mit Fälligkeitsdatum. Die Startseite zeigt heute fällige und überfällige Wiedervorlagen, die ältesten zuerst, und lässt sie als erledigt markieren.
-- Daten bleiben nach einem Neustart erhalten (H2-Datei unter `data/`).
-
-## Starten
-
-Voraussetzung: JDK 17. Die Gradle-Wrapper-Dateien liegen bei.
-
-Beim ersten Start legt die Anwendung die Konten `anna`, `ben` und `clara` an. Dafür wird das Startpasswort aus der Umgebungsvariable `CRM_STARTPASSWORT` benutzt. Ohne sie gibt es keine Konten.
+Install JDK 17. The repository includes the Gradle wrapper. On first start, supply a demo password through `CRM_STARTPASSWORT`. Without it, the application skips account creation.
 
 ```bash
-CRM_STARTPASSWORT='ein-langes-startpasswort' ./gradlew meakRun
+read -rs -p "Demo password: " CRM_STARTPASSWORT
+echo
+CRM_STARTPASSWORT="$CRM_STARTPASSWORT" ./gradlew meakRun
+unset CRM_STARTPASSWORT
 ```
 
-Danach im Browser `http://localhost:8080/index.html` öffnen (Port mit `--port=9090` ändern). Beim ersten Start werden fiktive Beispieldaten angelegt, solange noch keine Firma existiert.
+Open [localhost:8080/index.html](http://localhost:8080/index.html) and sign in as **anna**, **ben** or **clara**. To use a different port, append `--port=9090` to the Gradle command. The application adds sample data when there are no companies.
 
-**Nur für lokale Demonstrationen mit fiktiven Daten.** Alle drei Konten teilen das Startpasswort. Es gibt keine Oberfläche zur Passwortänderung. Bei weiteren Starts bleiben vorhandene Passwörter erhalten.
+## Try the workflow
 
-## Tests
+1. Sign in as **anna**. The **Wiedervorlagen** dashboard lists overdue follow-ups and those due today, oldest first. Choose **Als erledigt markieren** to mark one as complete.
+2. Open **Firmen** to search by company or contact name. Choose **Neue Firma** to add a company.
+3. Open a company to edit its details, add or update contacts, record a conversation and schedule a follow-up.
+4. Sign in as **ben** in another browser profile to check that Anna’s records stay private.
+
+![Company details with contacts and follow-ups](docs/firma.png)
+
+## Code guide
+
+| File | Responsibility |
+| --- | --- |
+| [CrmSchema.java](src/main/java/de/example/crm/CrmSchema.java) | Creates the `companies`, `contacts`, `notes` and `reminders` tables. |
+| [CompanyEntity.java](src/main/java/de/example/crm/CompanyEntity.java) and [CompanyRepository.java](src/main/java/de/example/crm/CompanyRepository.java) | Show how entities map to tables and repositories query and update data. |
+| [CrmService.java](src/main/java/de/example/crm/CrmService.java) | Applies business rules and checks record ownership. |
+| [HomePage](src/main/java/de/example/crm/HomePage.java) and [template](src/main/java/de/example/crm/HomePage.html) | Display follow-ups and handle completion. |
+| [FirmenPage](src/main/java/de/example/crm/FirmenPage.java) and [template](src/main/java/de/example/crm/FirmenPage.html) | List and search companies. |
+| [CompanyPage](src/main/java/de/example/crm/CompanyPage.java) and [template](src/main/java/de/example/crm/CompanyPage.html) | Manage company details, contacts, notes and follow-ups. |
+| [Team.java](src/main/java/de/example/crm/Team.java) and [login.html](src/main/resources/login.html) | Define demo accounts and handle sign-in. |
+| [Demodaten.java](src/main/java/de/example/crm/Demodaten.java) | Adds the sample records. |
+| [app.css](src/main/resources/public/css/app.css) | Styles the application. |
+
+The company page illustrates an optional query parameter. Opening `/firma.html` starts a new record. Opening `/firma.html?id=7` loads an existing company. Zero is a valid ID. Only an absent ID means “new company.”
+
+## Validate and test
 
 ```bash
 ./gradlew meakValidate test
 ```
 
-Eine neue Firma wird unter `/firma.html` angelegt. Eine vorhandene Firma wird über ihre ID geladen, etwa unter `/firma.html?id=7`. Auch `0` ist eine ID. Nur eine fehlende ID steht für eine Neuanlage.
+## Scope and local data
 
-## Aufbau
+Use fictional data only. The three demo accounts share the initial password. Existing passwords survive restarts, and the demo has no password change screen. Keep the H2 files under `data/` private.
 
-| Datei | Aufgabe |
-| --- | --- |
-| `CrmSchema.java` | Datenbankschema (Tabellen `companies`, `contacts`, `notes`, `reminders`) |
-| `*Entity.java`, `*Repository.java` | SQL-Tabellen, Abfragen und Änderungen |
-| `CrmService.java` | Fachlogik und Besitzprüfung |
-| `HomePage.java` / `.html` | Startseite mit Wiedervorlagen |
-| `FirmenPage.java` / `.html` | Firmenliste und Suche |
-| `CompanyPage.java` / `.html` | Firmendetails, Ansprechpartner, Notizen, Wiedervorlagen |
-| `Team.java` | Konten und Anmeldung |
-| `Demodaten.java` | Fiktive Beispieldaten beim ersten Start |
-| `src/main/resources/login.html` | Anmeldeseite |
-| `src/main/resources/public/css/app.css` | Gestaltung |
-
-## Hinweise
-
-- Die Suche läuft in der Anwendung über die eigenen Datensätze. Für größere Datenmengen wäre eine SQL-Suche sinnvoll.
-- Die Anwendung ist für ein kleines Team gedacht. Vor einem echten Einsatz sollten Konten, Passwörter und Sitzungen noch geprüft werden.
-
-![Firmendetails mit Ansprechpartnern und Wiedervorlagen](docs/firma.png)
+The application searches the signed-in user’s records in memory. For larger datasets, move the search into SQL. Review account, password and session management before deploying beyond a local demo.
